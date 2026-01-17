@@ -1,0 +1,2184 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكتاب التفاعلي: النموذج الرياضي الشامل</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #f72585;
+            --success-color: #4cc9f0;
+            --warning-color: #f8961e;
+            --dark-bg: #0a192f;
+            --dark-card: #112240;
+            --darker-card: #0d1b2a;
+            --dark-border: #233554;
+            --light-text: #e6f1ff;
+            --medium-text: #a8b2d1;
+            --code-bg: #1d2d50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 200px 1fr;
+            }
+            .right-sidebar {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .left-sidebar {
+                display: none;
+            }
+        }
+        
+        /* الشريط الجانبي الأيسر */
+        .left-sidebar {
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+            background-color: var(--darker-card);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .book-title {
+            color: var(--success-color);
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--dark-border);
+            font-size: 1.5rem;
+        }
+        
+        .chapter-list {
+            list-style: none;
+        }
+        
+        .chapter-item {
+            margin-bottom: 15px;
+        }
+        
+        .chapter-link {
+            display: block;
+            padding: 12px 15px;
+            background-color: rgba(67, 97, 238, 0.1);
+            border-radius: 8px;
+            color: var(--medium-text);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-right: 3px solid transparent;
+        }
+        
+        .chapter-link:hover, .chapter-link.active {
+            background-color: rgba(67, 97, 238, 0.3);
+            color: var(--light-text);
+            border-right-color: var(--primary-color);
+            transform: translateX(-5px);
+        }
+        
+        /* المحتوى الرئيسي */
+        .main-content {
+            background-color: var(--dark-card);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid var(--dark-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .page-title {
+            color: var(--success-color);
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .page-subtitle {
+            color: var(--medium-text);
+            font-size: 1.3rem;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid var(--dark-border);
+            transition: transform 0.3s;
+        }
+        
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        
+        .section-title {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--dark-border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            color: var(--accent-color);
+        }
+        
+        /* الشريط الجانبي الأيمن */
+        .right-sidebar {
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        
+        .tools-panel {
+            background-color: var(--darker-card);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--dark-border);
+            margin-bottom: 25px;
+        }
+        
+        .tool-title {
+            color: var(--warning-color);
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* العناصر التفاعلية */
+        .equation-box {
+            background-color: var(--code-bg);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid var(--primary-color);
+            font-family: 'Cambria Math', serif;
+            font-size: 1.4rem;
+            line-height: 2.2;
+            overflow-x: auto;
+        }
+        
+        .equation {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        
+        .variable {
+            color: var(--warning-color);
+        }
+        
+        .matrix-container {
+            overflow-x: auto;
+            margin: 25px 0;
+            padding: 20px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .matrix {
+            border-collapse: collapse;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .matrix th, .matrix td {
+            width: 70px;
+            height: 70px;
+            text-align: center;
+            border: 1px solid var(--dark-border);
+            font-size: 1.3rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .matrix th {
+            background-color: rgba(67, 97, 238, 0.3);
+            color: var(--light-text);
+            font-weight: bold;
+        }
+        
+        .matrix td {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .matrix td:hover {
+            background-color: rgba(67, 97, 238, 0.4);
+            transform: scale(1.1);
+            z-index: 1;
+            position: relative;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-label {
+            display: block;
+            color: var(--medium-text);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .control-input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: var(--dark-bg);
+            border: 1px solid var(--dark-border);
+            border-radius: 8px;
+            color: var(--light-text);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .control-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-accent:hover {
+            background-color: #d63384;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #3aa8c9;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(76, 201, 240, 0.1));
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 1px solid var(--primary-color);
+        }
+        
+        .result-title {
+            color: var(--success-color);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: var(--light-text);
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .step-container {
+            counter-reset: step-counter;
+            margin: 30px 0;
+        }
+        
+        .step {
+            display: flex;
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border-right: 4px solid var(--primary-color);
+        }
+        
+        .step-number {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-left: 15px;
+        }
+        
+        .step-content {
+            flex-grow: 1;
+        }
+        
+        .step-title {
+            color: var(--light-text);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .step-description {
+            color: var(--medium-text);
+        }
+        
+        .definition-box {
+            background-color: rgba(248, 150, 30, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-right: 4px solid var(--warning-color);
+        }
+        
+        .definition-title {
+            color: var(--warning-color);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .relation-graph {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            margin: 25px 0;
+        }
+        
+        .graph-node {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            position: relative;
+            margin: 0 20px;
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .graph-connection {
+            height: 3px;
+            background-color: var(--accent-color);
+            flex-grow: 1;
+            position: relative;
+        }
+        
+        .graph-connection:after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: -5px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid var(--accent-color);
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+        
+        .footer-note {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--dark-border);
+            color: var(--medium-text);
+            font-size: 1.1rem;
+        }
+        
+        .book-page {
+            display: none;
+        }
+        
+        .book-page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .relation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .relation-table th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .relation-table td {
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--dark-border);
+        }
+        
+        .relation-table tr:nth-child(even) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .relation-table tr:hover {
+            background-color: rgba(67, 97, 238, 0.2);
+        }
+        
+        .color-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .hint-box {
+            background-color: rgba(76, 201, 240, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-right: 4px solid var(--success-color);
+        }
+        
+        .hint-title {
+            color: var(--success-color);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .matrix-creation-area {
+            min-height: 300px;
+            border: 2px dashed var(--dark-border);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 25px 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--medium-text);
+            transition: all 0.3s;
+        }
+        
+        .matrix-creation-area.active {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+        
+        .relation-visualization {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .relation-card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid var(--dark-border);
+            transition: all 0.3s;
+        }
+        
+        .relation-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .relation-pair {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .relation-arrow {
+            color: var(--accent-color);
+        }
+        
+        .relation-property {
+            font-size: 0.9rem;
+            color: var(--medium-text);
+            margin-top: 10px;
+        }
+        
+        .matrix-3d {
+            perspective: 1000px;
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .matrix-3d-inner {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s;
+        }
+        
+        .matrix-3d-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(67, 97, 238, 0.1);
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: var(--light-text);
+            backface-visibility: hidden;
+        }
+        
+        .matrix-3d-front {
+            transform: translateZ(150px);
+        }
+        
+        .matrix-3d-back {
+            transform: rotateY(180deg) translateZ(150px);
+        }
+        
+        .matrix-3d-right {
+            transform: rotateY(90deg) translateZ(150px);
+        }
+        
+        .matrix-3d-left {
+            transform: rotateY(-90deg) translateZ(150px);
+        }
+        
+        .matrix-3d-top {
+            transform: rotateX(90deg) translateZ(150px);
+        }
+        
+        .matrix-3d-bottom {
+            transform: rotateX(-90deg) translateZ(150px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- الشريط الجانبي الأيسر (فهرس الكتاب) -->
+        <aside class="left-sidebar">
+            <h2 class="book-title"><i class="fas fa-book"></i> فهرس الكتاب</h2>
+            <ul class="chapter-list">
+                <li class="chapter-item"><a href="#page1" class="chapter-link active"><i class="fas fa-home"></i> الصفحة الرئيسية</a></li>
+                <li class="chapter-item"><a href="#page2" class="chapter-link"><i class="fas fa-cube"></i> النموذج الأساسي</a></li>
+                <li class="chapter-item"><a href="#page3" class="chapter-link"><i class="fas fa-project-diagram"></i> العلاقات الثنائية</a></li>
+                <li class="chapter-item"><a href="#page4" class="chapter-link"><i class="fas fa-th"></i> المصفوفات والمتتابعات</a></li>
+                <li class="chapter-item"><a href="#page5" class="chapter-link"><i class="fas fa-bolt"></i> المعادلة الشاملة</a></li>
+                <li class="chapter-item"><a href="#page6" class="chapter-link"><i class="fas fa-pen-fancy"></i> الرسم والتطبيق</a></li>
+                <li class="chapter-item"><a href="#page7" class="chapter-link"><i class="fas fa-brain"></i> الإبداع في الرياضيات</a></li>
+            </ul>
+            
+            <div class="tools-panel" style="margin-top: 30px;">
+                <h3 class="tool-title"><i class="fas fa-download"></i> تحميل</h3>
+                <button class="btn btn-success" onclick="downloadBook()">
+                    <i class="fas fa-file-pdf"></i> تحميل الكتاب PDF
+                </button>
+                <button class="btn" onclick="printBook()" style="margin-top: 10px;">
+                    <i class="fas fa-print"></i> طباعة الصفحة
+                </button>
+            </div>
+        </aside>
+        
+        <!-- المحتوى الرئيسي (صفحات الكتاب) -->
+        <main class="main-content">
+            <!-- الصفحة 1: الرئيسية -->
+            <div id="page1" class="book-page active">
+                <div class="page-header">
+                    <h1 class="page-title">الكتاب التفاعلي للرياضيات</h1>
+                    <p class="page-subtitle">النموذج الشامل الذي يحل الكثير من المعادلات</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-star"></i> مقدمة: فلسفة النموذج</h2>
+                    <p style="font-size: 1.2rem; margin-bottom: 20px;">
+                        الرياضيات ليست مجرد أرقام وصيغ، بل هي <span class="variable">لغة الكون</span> وطريقة للتفكير المنظم. 
+                        هذا الكتاب يقدم نموذجًا رياضيًا شاملاً يحل الكثير من المسائل عبر معادلة واحدة أساسية.
+                    </p>
+                    
+                    <div class="equation-box">
+                        النموذج الأساسي: <span class="equation">𝑛 × 𝑥 = 𝑆</span><br>
+                        حيث:<br>
+                        <span class="variable">𝑛</span> = عدد العناصر<br>
+                        <span class="variable">𝑥</span> = قيمة العنصر الواحد<br>
+                        <span class="variable">𝑆</span> = المجموع الكلي
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3 class="step-title">البساطة</h3>
+                                <p class="step-description">نبدأ بفكرة بسيطة: 15 عنصرًا مجموعها 120، فقيمة الواحد = 120 ÷ 15 = 8</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3 class="step-title">التعميم</h3>
+                                <p class="step-description">نعمم الفكرة لتصبح معادلة: 𝑛𝑥 = 𝑆 → 𝑥 = 𝑆/𝑛</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3 class="step-title">التطور</h3>
+                                <p class="step-description">نضيف طبقات من التعقيد: العلاقات الثنائية، المصفوفات، المتتابعات</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-bullseye"></i> الهدف من هذا الكتاب</h2>
+                    <div class="relation-visualization">
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>الفهم</span>
+                                <i class="fas fa-arrow-right relation-arrow"></i>
+                                <span>التطبيق</span>
+                            </div>
+                            <p class="relation-property">من الفهم النظري إلى التطبيق العملي</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>البسيط</span>
+                                <i class="fas fa-arrow-right relation-arrow"></i>
+                                <span>المعقد</span>
+                            </div>
+                            <p class="relation-property">البناء التدريجي للمعارف</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>النظرية</span>
+                                <i class="fas fa-arrow-right relation-arrow"></i>
+                                <span>الإبداع</span>
+                            </div>
+                            <p class="relation-property">تحويل المعرفة إلى إبداع</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة 2: النموذج الأساسي -->
+            <div id="page2" class="book-page">
+                <div class="page-header">
+                    <h1 class="page-title">النموذج الأساسي</h1>
+                    <p class="page-subtitle">من التوزيع البسيط إلى المعادلة التربيعية</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-calculator"></i> الفكرة الأساسية</h2>
+                    
+                    <div class="equation-box">
+                        مثال: لدينا 15 نقطة، مجموع قيمها = 120<br>
+                        نفرض: <span class="variable">𝑥</span> = قيمة النقطة الواحدة<br>
+                        إذن: <span class="equation">15𝑥 = 120</span><br>
+                        الحل: <span class="equation">𝑥 = 120 ÷ 15 = 8</span>
+                    </div>
+                    
+                    <div class="definition-box">
+                        <h3 class="definition-title"><i class="fas fa-lightbulb"></i> لماذا هذا النموذج مهم؟</h3>
+                        <p>لأنه يمثل أبسط أشكال التوزيع المتساوي، وهو أساس الكثير من النماذج الأكثر تعقيدًا.</p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-chart-line"></i> التطور: إدخال التربيع</h2>
+                    
+                    <div class="step-container">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3 class="step-title">من الخطي إلى التربيعي</h3>
+                                <p class="step-description">نبدأ من النتيجة: 𝑥 = 8، ونبني معادلة تربيعية منطقية</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3 class="step-title">بناء المعادلة</h3>
+                                <p class="step-description">نفرض: 𝑥² + 𝑥 = 8 (لأن 8 هي القيمة الأساسية)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3 class="step-title">الصيغة العامة</h3>
+                                <p class="step-description">نكتب المعادلة بالصيغة القياسية: 𝑥² + 𝑥 - 8 = 0</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3 class="step-title">الحل بالمميز</h3>
+                                <p class="step-description">نحل باستخدام المميز: 𝑥 = [-1 ± √(1 + 32)] / 2 = [-1 ± √33] / 2</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="equation-box">
+                        الحل التربيعي: <span class="equation">𝑥 = (-1 + √33) / 2 ≈ 2.372</span><br>
+                        الحل الخطي: <span class="equation">𝑥 = 8</span><br>
+                        العلاقة: <span class="variable">النموذج التربيعي أكثر دقة</span> ولكنه أقل وضوحًا
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-sliders-h"></i> التجربة التفاعلية</h2>
+                    
+                    <div class="control-group">
+                        <label class="control-label">عدد العناصر (𝑛)</label>
+                        <input type="range" id="nSlider" min="1" max="30" value="15" class="control-input">
+                        <div style="text-align: center; margin-top: 5px; color: var(--medium-text)">
+                            القيمة: <span id="nValue">15</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">المجموع الكلي (𝑆)</label>
+                        <input type="range" id="sSlider" min="10" max="300" value="120" step="10" class="control-input">
+                        <div style="text-align: center; margin-top: 5px; color: var(--medium-text)">
+                            القيمة: <span id="sValue">120</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="calculateModel()">
+                        <i class="fas fa-calculator"></i> احسب قيمة 𝑥
+                    </button>
+                    
+                    <div class="result-box">
+                        <div class="result-title"><i class="fas fa-poll"></i> النتائج</div>
+                        <p style="margin-bottom: 10px;">القيمة الخطية (𝑥 = 𝑆/𝑛):</p>
+                        <div class="result-value" id="linearResult">8</div>
+                        
+                        <p style="margin-bottom: 10px;">القيمة التربيعية (حل 𝑥² + 𝑥 = 𝑆/𝑛):</p>
+                        <div class="result-value" id="quadraticResult">2.372</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة 3: العلاقات الثنائية -->
+            <div id="page3" class="book-page">
+                <div class="page-header">
+                    <h1 class="page-title">العلاقات الثنائية</h1>
+                    <p class="page-subtitle">من العلاقات البسيطة إلى المصفوفات الثنائية</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-project-diagram"></i> ما هي العلاقة الثنائية؟</h2>
+                    
+                    <div class="definition-box">
+                        <h3 class="definition-title"><i class="fas fa-book"></i> التعريف</h3>
+                        <p>العلاقة الثنائية بين مجموعتين A و B هي مجموعة من الأزواج المرتبة (a, b) حيث a ∈ A و b ∈ B.</p>
+                    </div>
+                    
+                    <div class="relation-graph">
+                        <div class="graph-node">A</div>
+                        <div class="graph-connection"></div>
+                        <div class="graph-node">B</div>
+                    </div>
+                    
+                    <div class="hint-box">
+                        <h3 class="hint-title"><i class="fas fa-info-circle"></i> مثال من الحياة</h3>
+                        <p>علاقة "أخو" بين الناس: (أحمد، محمد) تعني أن أحمد أخو محمد.</p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-th-large"></i> تمثيل العلاقات بمصفوفات</h2>
+                    
+                    <div class="matrix-container">
+                        <table class="matrix" id="relationMatrix">
+                            <!-- سيتم إنشاء المصفوفة بالجافاسكريبت -->
+                        </table>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">عدد العناصر في المجموعة A</label>
+                        <input type="number" id="setASize" min="2" max="6" value="4" class="control-input">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">عدد العناصر في المجموعة B</label>
+                        <input type="number" id="setBSize" min="2" max="6" value="4" class="control-input">
+                    </div>
+                    
+                    <button class="btn" onclick="generateRelationMatrix()">
+                        <i class="fas fa-sync-alt"></i> إنشاء مصفوفة علاقات
+                    </button>
+                    
+                    <div class="color-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(67, 97, 238, 0.7);"></div>
+                            <span>علاقة موجودة (1)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: rgba(255, 255, 255, 0.1);"></div>
+                            <span>لا توجد علاقة (0)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-code-branch"></i> خصائص العلاقات الثنائية</h2>
+                    
+                    <div class="relation-visualization">
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>انعكاسية</span>
+                                <i class="fas fa-retweet relation-arrow"></i>
+                                <span>كل عنصر مع نفسه</span>
+                            </div>
+                            <p class="relation-property">∀a ∈ A: (a, a) ∈ R</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>تماثل</span>
+                                <i class="fas fa-exchange-alt relation-arrow"></i>
+                                <span>إذا (a,b) ∈ R فإن (b,a) ∈ R</span>
+                            </div>
+                            <p class="relation-property">∀a,b ∈ A: (a,b) ∈ R → (b,a) ∈ R</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>تعدي</span>
+                                <i class="fas fa-forward relation-arrow"></i>
+                                <span>إذا (a,b) و (b,c) ∈ R فإن (a,c) ∈ R</span>
+                            </div>
+                            <p class="relation-property">∀a,b,c ∈ A: (a,b),(b,c) ∈ R → (a,c) ∈ R</p>
+                        </div>
+                    </div>
+                    
+                    <div class="hint-box">
+                        <h3 class="hint-title"><i class="fas fa-lightbulb"></i> العلاقة بالتسلسل n = n+1</h3>
+                        <p>تسلسل الأعداد الطبيعية (1, 2, 3, ...) يمثل علاقة ثنائية خاصة حيث كل عدد يرتبط بالعدد الذي يليه.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة 4: المصفوفات والمتتابعات -->
+            <div id="page4" class="book-page">
+                <div class="page-header">
+                    <h1 class="page-title">المصفوفات والمتتابعات</h1>
+                    <p class="page-subtitle">من المصفوفات البسيطة إلى المتتابعات المعقدة</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-border-all"></i> المصفوفات: التعريف والبناء</h2>
+                    
+                    <div class="definition-box">
+                        <h3 class="definition-title"><i class="fas fa-book"></i> تعريف المصفوفة</h3>
+                        <p>المصفوفة هي ترتيب مستطيل للأعداد (أو العناصر) في صفوف وأعمدة.</p>
+                    </div>
+                    
+                    <div class="matrix-creation-area" id="matrixCreationArea">
+                        <i class="fas fa-plus-circle" style="font-size: 3rem; margin-bottom: 20px; color: var(--medium-text);"></i>
+                        <h3>منطقة إنشاء المصفوفة</h3>
+                        <p>استخدم أدوات التحكم لإنشاء مصفوفة مخصصة</p>
+                    </div>
+                    
+                    <div class="control-group">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <label class="control-label">عدد الصفوف</label>
+                                <input type="number" id="matrixRows" min="1" max="8" value="3" class="control-input">
+                            </div>
+                            <div>
+                                <label class="control-label">عدد الأعمدة</label>
+                                <input type="number" id="matrixCols" min="1" max="8" value="3" class="control-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">نوع المصفوفة</label>
+                        <select id="matrixType" class="control-input">
+                            <option value="identity">مصفوفة الوحدة</option>
+                            <option value="sequential">متتابعة أرقام</option>
+                            <option value="random">قيم عشوائية</option>
+                            <option value="custom">مخصص</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" onclick="createCustomMatrix()">
+                        <i class="fas fa-magic"></i> إنشاء المصفوفة
+                    </button>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-sort-numeric-down"></i> المتتابعات: n = n+1</h2>
+                    
+                    <div class="equation-box">
+                        أبسط متتابعة: <span class="equation">aₙ = aₙ₋₁ + 1</span><br>
+                        مع الشرط الأولي: <span class="equation">a₁ = 1</span><br>
+                        النتيجة: <span class="equation">1, 2, 3, 4, 5, ...</span>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3 class="step-title">المتتابعة الحسابية</h3>
+                                <p class="step-description">aₙ = a₁ + (n-1)d حيث d هو أساس المتتابعة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3 class="step-title">المتتابعة الهندسية</h3>
+                                <p class="step-description">aₙ = a₁ × rⁿ⁻¹ حيث r هو النسبة المشتركة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3 class="step-title">المتتابعة التربيعية</h3>
+                                <p class="step-description">aₙ = an² + bn + c تنشأ من المعادلات التربيعية</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">عدد حدود المتتابعة</label>
+                        <input type="number" id="sequenceLength" min="3" max="20" value="10" class="control-input">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">نوع المتتابعة</label>
+                        <select id="sequenceType" class="control-input">
+                            <option value="arithmetic">حسابية (aₙ = aₙ₋₁ + d)</option>
+                            <option value="geometric">هندسية (aₙ = aₙ₋₁ × r)</option>
+                            <option value="quadratic">تربيعية (aₙ = n²)</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn" onclick="generateSequence()">
+                        <i class="fas fa-chart-line"></i> إنشاء متتابعة
+                    </button>
+                    
+                    <div class="result-box">
+                        <div class="result-title"><i class="fas fa-list-ol"></i> المتتابعة الناتجة</div>
+                        <div class="result-value" id="sequenceResult">1, 2, 3, 4, 5, 6, 7, 8, 9, 10</div>
+                        <p style="text-align: center; margin-top: 15px;">المجموع: <span id="sequenceSum">55</span></p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-cube"></i> تمثيل ثلاثي الأبعاد</h2>
+                    
+                    <div class="matrix-3d">
+                        <div class="matrix-3d-inner" id="matrix3D">
+                            <div class="matrix-3d-face matrix-3d-front">A</div>
+                            <div class="matrix-3d-face matrix-3d-back">B</div>
+                            <div class="matrix-3d-face matrix-3d-right">C</div>
+                            <div class="matrix-3d-face matrix-3d-left">D</div>
+                            <div class="matrix-3d-face matrix-3d-top">E</div>
+                            <div class="matrix-3d-face matrix-3d-bottom">F</div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn" onclick="rotate3DMatrix()" style="width: auto; padding: 10px 20px;">
+                            <i class="fas fa-sync-alt"></i> تدوير المكعب
+                        </button>
+                    </div>
+                    
+                    <div class="hint-box">
+                        <h3 class="hint-title"><i class="fas fa-info-circle"></i> المصفوفات ثلاثية الأبعاد</h3>
+                        <p>المصفوفة ثلاثية الأبعاد لها صفوف وأعمدة وطبقات، ويمكن تمثيلها كمكعب من الأعداد.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة 5: المعادلة الشاملة -->
+            <div id="page5" class="book-page">
+                <div class="page-header">
+                    <h1 class="page-title">المعادلة الشاملة</h1>
+                    <p class="page-subtitle">معادلة واحدة تحل الكثير من المعادلات</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-infinity"></i> فلسفة المعادلة الشاملة</h2>
+                    
+                    <div class="equation-box" style="font-size: 1.6rem;">
+                        <span class="equation">𝑓(𝑥) = 𝑎𝑥² + 𝑏𝑥 + 𝑐</span><br>
+                        حيث يمكن لهذه الصيغة تمثيل:
+                        <ul style="margin-top: 15px; padding-right: 20px;">
+                            <li>معادلات خطية (عندما 𝑎 = 0)</li>
+                            <li>معادلات تربيعية (عندما 𝑎 ≠ 0)</li>
+                            <li>علاقات متنوعة بقيم مختلفة لـ 𝑎, 𝑏, 𝑐</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="definition-box">
+                        <h3 class="definition-title"><i class="fas fa-lightbulb"></i> لماذا هذه معادلة شاملة؟</h3>
+                        <p>لأن الكثير من الظواهر الطبيعية والرياضية يمكن نمذجتها بمعادلة تربيعية أو خطية (كحالة خاصة).</p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-tools"></i> أداة حل المعادلات</h2>
+                    
+                    <div class="control-group">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label class="control-label">معامل 𝑥² (𝑎)</label>
+                                <input type="number" id="coeffA" value="1" step="0.1" class="control-input">
+                            </div>
+                            <div>
+                                <label class="control-label">معامل 𝑥 (𝑏)</label>
+                                <input type="number" id="coeffB" value="1" step="0.1" class="control-input">
+                            </div>
+                            <div>
+                                <label class="control-label">الحد الثابت (𝑐)</label>
+                                <input type="number" id="coeffC" value="-8" step="0.1" class="control-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-accent" onclick="solveEquation()">
+                        <i class="fas fa-bolt"></i> حل المعادلة
+                    </button>
+                    
+                    <div class="result-box">
+                        <div class="result-title"><i class="fas fa-check-circle"></i> حل المعادلة</div>
+                        <p style="margin-bottom: 10px;">المعادلة: <span id="equationText">𝑥² + 𝑥 - 8 = 0</span></p>
+                        <p style="margin-bottom: 10px;">المميز (Δ): <span id="discriminantValue">33</span></p>
+                        <p style="margin-bottom: 10px;">الحل الأول (𝑥₁): <span id="solution1">2.372</span></p>
+                        <p style="margin-bottom: 10px;">الحل الثاني (𝑥₂): <span id="solution2">-3.372</span></p>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-shapes"></i> تطبيقات المعادلة الشاملة</h2>
+                    
+                    <div class="relation-visualization">
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>الفيزياء</span>
+                                <i class="fas fa-atom relation-arrow"></i>
+                                <span>حركة المقذوفات</span>
+                            </div>
+                            <p class="relation-property">مسار المقذوف يتبع معادلة تربيعية</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>الاقتصاد</span>
+                                <i class="fas fa-chart-line relation-arrow"></i>
+                                <span>منحنيات العرض والطلب</span>
+                            </div>
+                            <p class="relation-property">يمكن نمذجتها بمعادلات تربيعية</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>الهندسة</span>
+                                <i class="fas fa-drafting-compass relation-arrow"></i>
+                                <span>المساحات والأحجام</span>
+                            </div>
+                            <p class="relation-property">العديد من الصيغ تتبع معادلات تربيعية</p>
+                        </div>
+                    </div>
+                    
+                    <div class="equation-box">
+                        مثال من الفيزياء: <span class="equation">ℎ(𝑡) = -4.9𝑡² + 𝑣₀𝑡 + ℎ₀</span><br>
+                        حيث:<br>
+                        <span class="variable">ℎ(𝑡)</span> = الارتفاع عند الزمن 𝑡<br>
+                        <span class="variable">𝑣₀</span> = السرعة الابتدائية<br>
+                        <span class="variable">ℎ₀</span> = الارتفاع الابتدائي
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة 6: الرسم والتطبيق -->
+            <div id="page6" class="book-page">
+                <div class="page-header">
+                    <h1 class="page-title">الرسم والتطبيق</h1>
+                    <p class="page-subtitle">كيف ترسم المصفوفات وتطبق النموذج</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-paint-brush"></i> رسم المصفوفات خطوة بخطوة</h2>
+                    
+                    <div class="step-container">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3 class="step-title">تحديد الأبعاد</h3>
+                                <p class="step-description">حدد عدد الصفوف والأعمدة التي تحتاجها</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3 class="step-title">رسم الشبكة</h3>
+                                <p class="step-description">ارسم شبكة من المربعات المتساوية</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3 class="step-title">تعبئة القيم</h3>
+                                <p class="step-description">املأ كل مربع بالقيمة المناسبة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3 class="step-title">إضافة العناوين</h3>
+                                <p class="step-description">أضف عناوين للصفوف والأعمدة إذا لزم الأمر</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="hint-box">
+                        <h3 class="hint-title"><i class="fas fa-palette"></i> نصائح للرسم الجيد</h3>
+                        <ul style="padding-right: 20px;">
+                            <li>استخدم مسطرة لضمان استقامة الخطوط</li>
+                            <li>اجعل المربعات متساوية الحجم</li>
+                            <li>استخدم الألوان لتمييز الأنماط المختلفة</li>
+                            <li>اكتب الأرقام بوضوح وبحجم مناسب</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-laptop-code"></i> التطبيق البرمجي</h2>
+                    
+                    <div class="equation-box" style="font-family: monospace; font-size: 1.2rem;">
+                        // دالة لحل المعادلة التربيعية<br>
+                        function solveQuadratic(a, b, c) {<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;let discriminant = b*b - 4*a*c;<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;if (discriminant < 0) return "لا يوجد حل حقيقي";<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;let x1 = (-b + Math.sqrt(discriminant)) / (2*a);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;let x2 = (-b - Math.sqrt(discriminant)) / (2*a);<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;return [x1, x2];<br>
+                        }<br>
+                        <br>
+                        // مثال للاستخدام<br>
+                        let solutions = solveQuadratic(1, 1, -8);<br>
+                        console.log(solutions); // [2.372, -3.372]
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">جرب بنفسك: أدخل معاملات المعادلة</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="number" id="codeA" value="1" placeholder="a" class="control-input" style="flex: 1;">
+                            <span style="align-self: center;">𝑥² +</span>
+                            <input type="number" id="codeB" value="1" placeholder="b" class="control-input" style="flex: 1;">
+                            <span style="align-self: center;">𝑥 +</span>
+                            <input type="number" id="codeC" value="-8" placeholder="c" class="control-input" style="flex: 1;">
+                            <span style="align-self: center;">= 0</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" onclick="runCodeExample()">
+                        <i class="fas fa-play"></i> تشغيل الكود
+                    </button>
+                    
+                    <div class="result-box">
+                        <div class="result-title"><i class="fas fa-code"></i> نتيجة الكود</div>
+                        <div class="result-value" id="codeResult">2.372, -3.372</div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-table"></i> إنشاء جداول البيانات</h2>
+                    
+                    <div class="control-group">
+                        <label class="control-label">عدد الصفوف في الجدول</label>
+                        <input type="number" id="tableRows" min="2" max="10" value="5" class="control-input">
+                    </div>
+                    
+                    <div class="control-group">
+                        <label class="control-label">عدد الأعمدة في الجدول</label>
+                        <input type="number" id="tableCols" min="2" max="10" value="5" class="control-input">
+                    </div>
+                    
+                    <button class="btn" onclick="createDataTable()">
+                        <i class="fas fa-table"></i> إنشاء جدول بيانات
+                    </button>
+                    
+                    <div class="matrix-container">
+                        <table class="relation-table" id="dataTable">
+                            <!-- سيتم إنشاء الجدول بالجافاسكريبت -->
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الصفحة 7: الإبداع في الرياضيات -->
+            <div id="page7" class="book-page">
+                <div class="page-header">
+                    <h1 class="page-title">الإبداع في الرياضيات</h1>
+                    <p class="page-subtitle">كيف تبتكر وتخترع باستخدام النماذج الرياضية</p>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-brain"></i> فلسفة الإبداع الرياضي</h2>
+                    
+                    <div class="definition-box">
+                        <h3 class="definition-title"><i class="fas fa-lightbulb"></i> ما هو الإبداع الرياضي؟</h3>
+                        <p>هو القدرة على رؤية الروابط غير الواضحة بين الأفكار، وابتكار طرق جديدة لحل المسائل، وإنشاء نماذج رياضية جديدة.</p>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h3 class="step-title">الملاحظة</h3>
+                                <p class="step-description">لاحظ الأنماط في العالم من حولك</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h3 class="step-title">التجريد</h3>
+                                <p class="step-description">حول الملاحظات إلى رموز ونماذج رياضية</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h3 class="step-title">التحليل</h3>
+                                <p class="step-description">حلل النماذج باستخدام الأدوات الرياضية</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h3 class="step-title">الابتكار</h3>
+                                <p class="step-description">ابتكر حلولاً جديدة أو نماذج جديدة</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-rocket"></i> مساحة الابتكار</h2>
+                    
+                    <div class="matrix-creation-area active" style="min-height: 400px;">
+                        <h3><i class="fas fa-lightbulb"></i> منطقة الاختراع</h3>
+                        <p>استخدم الأدوات التالية لتبتكر نموذجك الرياضي الخاص</p>
+                        
+                        <div class="control-group" style="margin-top: 20px;">
+                            <label class="control-label">اسم النموذج الذي تريد ابتكاره</label>
+                            <input type="text" id="modelName" placeholder="مثال: نموذج توزيع الموارد" class="control-input">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label class="control-label">المتغيرات الأساسية في نموذجك</label>
+                            <input type="text" id="modelVariables" placeholder="مثال: 𝑥 = الكمية، 𝑦 = السعر" class="control-input">
+                        </div>
+                        
+                        <div class="control-group">
+                            <label class="control-label">المعادلة الأساسية</label>
+                            <input type="text" id="modelEquation" placeholder="مثال: 𝑥 × 𝑦 = ثابت" class="control-input">
+                        </div>
+                        
+                        <button class="btn btn-accent" onclick="createModel()">
+                            <i class="fas fa-plus-circle"></i> ابتكر النموذج
+                        </button>
+                    </div>
+                    
+                    <div class="result-box" id="innovationResult" style="display: none;">
+                        <div class="result-title"><i class="fas fa-star"></i> نموذجك المبتكر</div>
+                        <div id="modelOutput"></div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2 class="section-title"><i class="fas fa-graduation-cap"></i> نصائح للتعلم والإبداع</h2>
+                    
+                    <div class="relation-visualization">
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>لا تخف</span>
+                                <i class="fas fa-shield-alt relation-arrow"></i>
+                                <span>من الخطأ</span>
+                            </div>
+                            <p class="relation-property">الأخطاء جزء من عملية التعلم</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>اسأل</span>
+                                <i class="fas fa-question relation-arrow"></i>
+                                <span>دائماً</span>
+                            </div>
+                            <p class="relation-property">لا يوجد سؤال غبي</p>
+                        </div>
+                        
+                        <div class="relation-card">
+                            <div class="relation-pair">
+                                <span>جرب</span>
+                                <i class="fas fa-flask relation-arrow"></i>
+                                <span>باستمرار</span>
+                            </div>
+                            <p class="relation-property">التجربة أساس الابتكار</p>
+                        </div>
+                    </div>
+                    
+                    <div class="equation-box">
+                        معادلة التعلم: <span class="equation">المعرفة = الفهم × التطبيق</span><br>
+                        معادلة الإبداع: <span class="equation">الإبداع = المعرفة × الخيال</span><br>
+                        معادلة النجاح: <span class="equation">النجاح = الإبداع × المثابرة</span>
+                    </div>
+                </div>
+                
+                <div class="footer-note">
+                    <p>الرياضيات ليست صعبة، لكنها تحتاج إلى طريقة تفكير منظمة وخطوات واضحة.</p>
+                    <p>هذا الكتاب قدم لك النموذج الأساسي، والأدوات، وطريقة التفكير. الباقي يعتمد على ممارستك وإبداعك.</p>
+                    <p style="margin-top: 20px; font-size: 1.3rem; color: var(--success-color);">
+                        <i class="fas fa-quote-right"></i> الرياضيات هي اللغة التي كتب بها الله الكون <i class="fas fa-quote-left"></i>
+                    </p>
+                </div>
+            </div>
+        </main>
+        
+        <!-- الشريط الجانبي الأيمن (الأدوات) -->
+        <aside class="right-sidebar">
+            <div class="tools-panel">
+                <h3 class="tool-title"><i class="fas fa-palette"></i> ألوان المصفوفات</h3>
+                <div class="color-legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--primary-color);"></div>
+                        <span>العناصر الأساسية</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--accent-color);"></div>
+                        <span>العلاقات</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--success-color);"></div>
+                        <span>الحلول</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--warning-color);"></div>
+                        <span>المتغيرات</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tools-panel">
+                <h3 class="tool-title"><i class="fas fa-calculator"></i> حاسبة سريعة</h3>
+                <div class="control-group">
+                    <label class="control-label">القيمة (𝑥)</label>
+                    <input type="number" id="quickX" value="2.372" step="0.1" class="control-input">
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label">عدد العناصر (𝑛)</label>
+                    <input type="number" id="quickN" value="5" min="1" max="100" class="control-input">
+                </div>
+                
+                <button class="btn" onclick="quickCalculate()">
+                    <i class="fas fa-bolt"></i> احسب بسرعة
+                </button>
+                
+                <div style="margin-top: 15px; padding: 15px; background-color: rgba(0,0,0,0.2); border-radius: 8px;">
+                    <p style="color: var(--medium-text); font-size: 0.9rem;">النتيجة:</p>
+                    <p style="font-size: 1.5rem; font-weight: bold; text-align: center;" id="quickResult">11.86</p>
+                </div>
+            </div>
+            
+            <div class="tools-panel">
+                <h3 class="tool-title"><i class="fas fa-history"></i> آخر العمليات</h3>
+                <div id="historyList" style="color: var(--medium-text); font-size: 0.9rem;">
+                    <p>• حل معادلة: 𝑥² + 𝑥 - 8 = 0</p>
+                    <p>• إنشاء مصفوفة 3×3</p>
+                    <p>• حساب 5 × 2.372 = 11.86</p>
+                </div>
+            </div>
+            
+            <div class="tools-panel">
+                <h3 class="tool-title"><i class="fas fa-random"></i> توليد عشوائي</h3>
+                <button class="btn" onclick="generateRandomMatrix()" style="margin-bottom: 10px;">
+                    <i class="fas fa-dice"></i> مصفوفة عشوائية
+                </button>
+                <button class="btn" onclick="generateRandomEquation()">
+                    <i class="fas fa-dice-five"></i> معادلة عشوائية
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // إعداد التنقل بين الصفحات
+            setupNavigation();
+            
+            // إنشاء أمثلة أولية
+            generateRelationMatrix();
+            createDataTable();
+            
+            // تحديث قيم المنزلقات
+            updateSliderValues();
+            
+            // إعداد حدثي المنزلقات
+            document.getElementById('nSlider').addEventListener('input', updateSliderValues);
+            document.getElementById('sSlider').addEventListener('input', updateSliderValues);
+        });
+        
+        // إعداد التنقل بين الصفحات
+        function setupNavigation() {
+            const chapterLinks = document.querySelectorAll('.chapter-link');
+            
+            chapterLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // إزالة النشاط من جميع الروابط
+                    chapterLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // إضافة النشاط للرابط الحالي
+                    this.classList.add('active');
+                    
+                    // إخفاء جميع الصفحات
+                    const pages = document.querySelectorAll('.book-page');
+                    pages.forEach(page => page.classList.remove('active'));
+                    
+                    // إظهار الصفحة المطلوبة
+                    const targetPageId = this.getAttribute('href').substring(1);
+                    const targetPage = document.getElementById(targetPageId);
+                    if (targetPage) {
+                        targetPage.classList.add('active');
+                    }
+                });
+            });
+        }
+        
+        // تحديث قيم المنزلقات
+        function updateSliderValues() {
+            const nSlider = document.getElementById('nSlider');
+            const sSlider = document.getElementById('sSlider');
+            
+            document.getElementById('nValue').textContent = nSlider.value;
+            document.getElementById('sValue').textContent = sSlider.value;
+        }
+        
+        // حساب النموذج
+        function calculateModel() {
+            const n = parseInt(document.getElementById('nSlider').value);
+            const s = parseInt(document.getElementById('sSlider').value);
+            
+            // الحل الخطي
+            const linearX = s / n;
+            document.getElementById('linearResult').textContent = linearX.toFixed(3);
+            
+            // الحل التربيعي (حل المعادلة x² + x = s/n)
+            const target = s / n;
+            
+            // حل المعادلة x² + x - target = 0
+            const a = 1;
+            const b = 1;
+            const c = -target;
+            
+            const discriminant = b*b - 4*a*c;
+            
+            if (discriminant >= 0) {
+                const quadraticX = (-b + Math.sqrt(discriminant)) / (2*a);
+                document.getElementById('quadraticResult').textContent = quadraticX.toFixed(3);
+            } else {
+                document.getElementById('quadraticResult').textContent = "لا يوجد حل حقيقي";
+            }
+            
+            // إضافة إلى السجل
+            addToHistory(`حساب نموذج: ${n}𝑥 = ${s} → 𝑥 = ${linearX.toFixed(2)}`);
+        }
+        
+        // إنشاء مصفوفة العلاقات
+        function generateRelationMatrix() {
+            const setASize = parseInt(document.getElementById('setASize').value);
+            const setBSize = parseInt(document.getElementById('setBSize').value);
+            const matrix = document.getElementById('relationMatrix');
+            
+            // مسح المحتوى السابق
+            matrix.innerHTML = '';
+            
+            // إنشاء الصف الأول (العناوين)
+            const headerRow = document.createElement('tr');
+            const emptyHeader = document.createElement('th');
+            headerRow.appendChild(emptyHeader);
+            
+            for (let j = 0; j < setBSize; j++) {
+                const header = document.createElement('th');
+                header.textContent = `b${j+1}`;
+                headerRow.appendChild(header);
+            }
+            
+            matrix.appendChild(headerRow);
+            
+            // إنشاء الصفوف
+            for (let i = 0; i < setASize; i++) {
+                const row = document.createElement('tr');
+                
+                // عنوان الصف
+                const rowHeader = document.createElement('th');
+                rowHeader.textContent = `a${i+1}`;
+                row.appendChild(rowHeader);
+                
+                // الخلايا
+                for (let j = 0; j < setBSize; j++) {
+                    const cell = document.createElement('td');
+                    
+                    // قيمة عشوائية (0 أو 1)
+                    const value = Math.random() > 0.6 ? 1 : 0;
+                    cell.textContent = value;
+                    
+                    // تلوين الخلية
+                    if (value === 1) {
+                        cell.style.backgroundColor = 'rgba(67, 97, 238, 0.7)';
+                        cell.style.color = 'white';
+                    } else {
+                        cell.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    }
+                    
+                    // جعل الخلية قابلة للنقر
+                    cell.addEventListener('click', function() {
+                        const currentValue = parseInt(this.textContent);
+                        const newValue = currentValue === 1 ? 0 : 1;
+                        this.textContent = newValue;
+                        
+                        if (newValue === 1) {
+                            this.style.backgroundColor = 'rgba(67, 97, 238, 0.7)';
+                            this.style.color = 'white';
+                        } else {
+                            this.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                            this.style.color = 'var(--light-text)';
+                        }
+                    });
+                    
+                    row.appendChild(cell);
+                }
+                
+                matrix.appendChild(row);
+            }
+            
+            // إضافة إلى السجل
+            addToHistory(`إنشاء مصفوفة علاقات ${setASize}×${setBSize}`);
+        }
+        
+        // إنشاء مصفوفة مخصصة
+        function createCustomMatrix() {
+            const rows = parseInt(document.getElementById('matrixRows').value);
+            const cols = parseInt(document.getElementById('matrixCols').value);
+            const type = document.getElementById('matrixType').value;
+            const area = document.getElementById('matrixCreationArea');
+            
+            area.innerHTML = '';
+            
+            // إنشاء جدول
+            const table = document.createElement('table');
+            table.className = 'matrix';
+            
+            // تعبئة الجدول حسب النوع
+            let counter = 1;
+            
+            for (let i = 0; i < rows; i++) {
+                const row = document.createElement('tr');
+                
+                for (let j = 0; j < cols; j++) {
+                    const cell = document.createElement('td');
+                    
+                    let value;
+                    switch(type) {
+                        case 'identity':
+                            value = (i === j) ? 1 : 0;
+                            break;
+                        case 'sequential':
+                            value = counter++;
+                            break;
+                        case 'random':
+                            value = Math.floor(Math.random() * 10) + 1;
+                            break;
+                        case 'custom':
+                            value = '?';
+                            cell.contentEditable = true;
+                            cell.addEventListener('blur', function() {
+                                if (!this.textContent || isNaN(this.textContent)) {
+                                    this.textContent = '?';
+                                }
+                            });
+                            break;
+                    }
+                    
+                    cell.textContent = value;
+                    
+                    // تلوين خاص لمصفوفة الوحدة
+                    if (type === 'identity' && value === 1) {
+                        cell.style.backgroundColor = 'rgba(76, 201, 240, 0.5)';
+                    }
+                    
+                    row.appendChild(cell);
+                }
+                
+                table.appendChild(row);
+            }
+            
+            area.appendChild(table);
+            
+            // إضافة عناوين
+            const title = document.createElement('h3');
+            title.textContent = `مصفوفة ${rows}×${cols} (${getMatrixTypeName(type)})`;
+            area.insertBefore(title, table);
+            
+            // إضافة إلى السجل
+            addToHistory(`إنشاء مصفوفة ${rows}×${cols} من نوع ${getMatrixTypeName(type)}`);
+        }
+        
+        // الحصول على اسم نوع المصفوفة
+        function getMatrixTypeName(type) {
+            const names = {
+                'identity': 'الوحدة',
+                'sequential': 'متتابعة',
+                'random': 'عشوائية',
+                'custom': 'مخصصة'
+            };
+            return names[type] || type;
+        }
+        
+        // توليد متتابعة
+        function generateSequence() {
+            const length = parseInt(document.getElementById('sequenceLength').value);
+            const type = document.getElementById('sequenceType').value;
+            
+            let sequence = [];
+            let sum = 0;
+            
+            switch(type) {
+                case 'arithmetic':
+                    // متتابعة حسابية: 1, 3, 5, 7, ...
+                    for (let i = 0; i < length; i++) {
+                        const value = 1 + i * 2;
+                        sequence.push(value);
+                        sum += value;
+                    }
+                    break;
+                    
+                case 'geometric':
+                    // متتابعة هندسية: 1, 2, 4, 8, ...
+                    for (let i = 0; i < length; i++) {
+                        const value = Math.pow(2, i);
+                        sequence.push(value);
+                        sum += value;
+                    }
+                    break;
+                    
+                case 'quadratic':
+                    // متتابعة تربيعية: 1, 4, 9, 16, ...
+                    for (let i = 1; i <= length; i++) {
+                        const value = i * i;
+                        sequence.push(value);
+                        sum += value;
+                    }
+                    break;
+            }
+            
+            document.getElementById('sequenceResult').textContent = sequence.join(', ');
+            document.getElementById('sequenceSum').textContent = sum;
+            
+            // إضافة إلى السجل
+            addToHistory(`إنشاء متتابعة ${getSequenceTypeName(type)} بطول ${length} حدود`);
+        }
+        
+        // الحصول على اسم نوع المتتابعة
+        function getSequenceTypeName(type) {
+            const names = {
+                'arithmetic': 'حسابية',
+                'geometric': 'هندسية',
+                'quadratic': 'تربيعية'
+            };
+            return names[type] || type;
+        }
+        
+        // تدوير المصفوفة ثلاثية الأبعاد
+        function rotate3DMatrix() {
+            const matrix3D = document.getElementById('matrix3D');
+            let rotation = 0;
+            
+            // الحصول على الدوران الحالي
+            const style = window.getComputedStyle(matrix3D);
+            const matrix = new WebKitCSSMatrix(style.transform);
+            
+            // تقدير الدوران الحالي (تبسيط)
+            if (style.transform && style.transform !== 'none') {
+                // هذا تقدير بسيط، في تطبيق حقيقي نحتاج لتحليل مصفوفة التحويل
+                rotation = 180;
+            }
+            
+            // تطبيق دوران جديد
+            rotation += 90;
+            matrix3D.style.transform = `rotateY(${rotation}deg) rotateX(${rotation/2}deg)`;
+            
+            // تغيير النص داخل المكعب
+            const faces = matrix3D.querySelectorAll('.matrix-3d-face');
+            faces.forEach(face => {
+                const letters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
+                const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+                face.textContent = randomLetter;
+            });
+        }
+        
+        // حل المعادلة
+        function solveEquation() {
+            const a = parseFloat(document.getElementById('coeffA').value);
+            const b = parseFloat(document.getElementById('coeffB').value);
+            const c = parseFloat(document.getElementById('coeffC').value);
+            
+            // تحديث نص المعادلة
+            let equationText = '';
+            if (a !== 0) {
+                equationText += `${a}𝑥²`;
+            }
+            
+            if (b !== 0) {
+                equationText += (equationText ? ' + ' : '') + `${b}𝑥`;
+            }
+            
+            if (c !== 0) {
+                equationText += (equationText ? ' + ' : '') + `${c}`;
+            }
+            
+            equationText += ' = 0';
+            
+            document.getElementById('equationText').textContent = equationText;
+            
+            // حساب المميز
+            const discriminant = b*b - 4*a*c;
+            document.getElementById('discriminantValue').textContent = discriminant.toFixed(3);
+            
+            // حساب الحلول
+            if (discriminant < 0) {
+                document.getElementById('solution1').textContent = "لا يوجد حل حقيقي";
+                document.getElementById('solution2').textContent = "لا يوجد حل حقيقي";
+            } else {
+                const solution1 = (-b + Math.sqrt(discriminant)) / (2*a);
+                const solution2 = (-b - Math.sqrt(discriminant)) / (2*a);
+                
+                document.getElementById('solution1').textContent = solution1.toFixed(3);
+                document.getElementById('solution2').textContent = solution2.toFixed(3);
+            }
+            
+            // إضافة إلى السجل
+            addToHistory(`حل معادلة: ${equationText}`);
+        }
+        
+        // تشغيل مثال الكود
+        function runCodeExample() {
+            const a = parseFloat(document.getElementById('codeA').value);
+            const b = parseFloat(document.getElementById('codeB').value);
+            const c = parseFloat(document.getElementById('codeC').value);
+            
+            // حل المعادلة
+            const discriminant = b*b - 4*a*c;
+            
+            if (discriminant < 0) {
+                document.getElementById('codeResult').textContent = "لا يوجد حل حقيقي";
+            } else {
+                const solution1 = (-b + Math.sqrt(discriminant)) / (2*a);
+                const solution2 = (-b - Math.sqrt(discriminant)) / (2*a);
+                
+                document.getElementById('codeResult').textContent = `${solution1.toFixed(3)}, ${solution2.toFixed(3)}`;
+            }
+        }
+        
+        // إنشاء جدول بيانات
+        function createDataTable() {
+            const rows = parseInt(document.getElementById('tableRows').value);
+            const cols = parseInt(document.getElementById('tableCols').value);
+            const table = document.getElementById('dataTable');
+            
+            // مسح المحتوى السابق
+            table.innerHTML = '';
+            
+            // إنشاء الصف الأول (العناوين)
+            const headerRow = document.createElement('tr');
+            
+            // الخلية الفارغة في الزاوية
+            const emptyHeader = document.createElement('th');
+            headerRow.appendChild(emptyHeader);
+            
+            // عناوين الأعمدة
+            for (let j = 0; j < cols; j++) {
+                const header = document.createElement('th');
+                header.textContent = `العمود ${j+1}`;
+                headerRow.appendChild(header);
+            }
+            
+            table.appendChild(headerRow);
+            
+            // إنشاء الصفوف
+            for (let i = 0; i < rows; i++) {
+                const row = document.createElement('tr');
+                
+                // عنوان الصف
+                const rowHeader = document.createElement('th');
+                rowHeader.textContent = `الصف ${i+1}`;
+                row.appendChild(rowHeader);
+                
+                // الخلايا
+                for (let j = 0; j < cols; j++) {
+                    const cell = document.createElement('td');
+                    
+                    // قيمة عشوائية
+                    const value = Math.floor(Math.random() * 100) + 1;
+                    cell.textContent = value;
+                    
+                    // تلوين حسب القيمة
+                    if (value > 80) {
+                        cell.style.backgroundColor = 'rgba(76, 201, 240, 0.3)';
+                    } else if (value < 20) {
+                        cell.style.backgroundColor = 'rgba(248, 150, 30, 0.3)';
+                    }
+                    
+                    // جعل الخلية قابلة للتعديل
+                    cell.addEventListener('click', function() {
+                        const currentValue = parseInt(this.textContent);
+                        const newValue = prompt('أدخل قيمة جديدة:', currentValue);
+                        
+                        if (newValue !== null && !isNaN(newValue)) {
+                            this.textContent = newValue;
+                            
+                            // تحديث التلوين
+                            const numValue = parseInt(newValue);
+                            if (numValue > 80) {
+                                this.style.backgroundColor = 'rgba(76, 201, 240, 0.3)';
+                            } else if (numValue < 20) {
+                                this.style.backgroundColor = 'rgba(248, 150, 30, 0.3)';
+                            } else {
+                                this.style.backgroundColor = '';
+                            }
+                        }
+                    });
+                    
+                    row.appendChild(cell);
+                }
+                
+                table.appendChild(row);
+            }
+            
+            // إضافة إلى السجل
+            addToHistory(`إنشاء جدول بيانات ${rows}×${cols}`);
+        }
+        
+        // إنشاء نموذج مبتكر
+        function createModel() {
+            const name = document.getElementById('modelName').value || "نموذج بدون اسم";
+            const variables = document.getElementById('modelVariables').value || "𝑥 = متغير";
+            const equation = document.getElementById('modelEquation').value || "𝑓(𝑥) = 𝑥";
+            
+            const output = document.getElementById('modelOutput');
+            const resultBox = document.getElementById('innovationResult');
+            
+            output.innerHTML = `
+                <h3 style="color: var(--success-color); margin-bottom: 15px;">${name}</h3>
+                <p><strong>المتغيرات:</strong> ${variables}</p>
+                <p><strong>المعادلة الأساسية:</strong> ${equation}</p>
+                <p><strong>تاريخ الإنشاء:</strong> ${new Date().toLocaleDateString('ar-SA')}</p>
+                <p style="margin-top: 20px; color: var(--medium-text);">
+                    <i class="fas fa-lightbulb"></i> هذا هو نموذجك المبتكر! يمكنك الآن تطويره وإضافة تفاصيل أكثر.
+                </p>
+            `;
+            
+            resultBox.style.display = 'block';
+            
+            // إضافة إلى السجل
+            addToHistory(`ابتكار نموذج: ${name}`);
+        }
+        
+        // الحساب السريع
+        function quickCalculate() {
+            const x = parseFloat(document.getElementById('quickX').value);
+            const n = parseFloat(document.getElementById('quickN').value);
+            
+            const result = x * n;
+            document.getElementById('quickResult').textContent = result.toFixed(3);
+            
+            // إضافة إلى السجل
+            addToHistory(`حساب سريع: ${n} × ${x} = ${result.toFixed(2)}`);
+        }
+        
+        // توليد مصفوفة عشوائية
+        function generateRandomMatrix() {
+            const rows = Math.floor(Math.random() * 5) + 2;
+            const cols = Math.floor(Math.random() * 5) + 2;
+            
+            // تحديث القيم في أدوات التحكم
+            document.getElementById('matrixRows').value = rows;
+            document.getElementById('matrixCols').value = cols;
+            document.getElementById('matrixType').value = 'random';
+            
+            // إنشاء المصفوفة
+            createCustomMatrix();
+            
+            // إضافة إلى السجل
+            addToHistory(`توليد مصفوفة عشوائية ${rows}×${cols}`);
+        }
+        
+        // توليد معادلة عشوائية
+        function generateRandomEquation() {
+            const a = Math.floor(Math.random() * 5) + 1;
+            const b = Math.floor(Math.random() * 10) - 5;
+            const c = Math.floor(Math.random() * 20) - 10;
+            
+            // تحديث القيم في أدوات التحكم
+            document.getElementById('coeffA').value = a;
+            document.getElementById('coeffB').value = b;
+            document.getElementById('coeffC').value = c;
+            
+            // حل المعادلة
+            solveEquation();
+            
+            // إضافة إلى السجل
+            addToHistory(`توليد معادلة عشوائية: ${a}𝑥² + ${b}𝑥 + ${c} = 0`);
+        }
+        
+        // إضافة إلى سجل العمليات
+        function addToHistory(operation) {
+            const historyList = document.getElementById('historyList');
+            const newItem = document.createElement('p');
+            newItem.textContent = `• ${operation}`;
+            
+            historyList.insertBefore(newItem, historyList.firstChild);
+            
+            // الاحتفاظ بـ 5 عمليات فقط
+            const items = historyList.querySelectorAll('p');
+            if (items.length > 5) {
+                historyList.removeChild(items[items.length - 1]);
+            }
+        }
+        
+        // تحميل الكتاب
+        function downloadBook() {
+            alert("في تطبيق حقيقي، هنا سيتم تحميل الكتاب كملف PDF");
+            // في تطبيق حقيقي: window.print() أو إنشاء PDF
+        }
+        
+        // طباعة الكتاب
+        function printBook() {
+            window.print();
+        }
+    </script>
+        <div class="container">
+        <header>
+            <h1>منصات التعليم وروابط الرياضيات</h1>
+            <p class="subtitle">منصة رياضيات متخصصة ومنصة تعليمية شاملة مع روابط مباشرة لدروس خان أكاديمي في مختلف فروع الرياضيات</p>
+        </header>
+        
+        <div class="platforms-section">
+            <div class="platform-card">
+                <h2>منصة الرياضيات المتخصصة</h2>
+                <p>منصة متخصصة في تعليم الرياضيات بمختلف مستوياتها، تحتوي على دروس مفصلة، تمارين تفاعلية، وأمثلة تطبيقية.</p>
+                <p>تم تصميم المحتوى ليكون سهل الفهم مع تركيز على التطبيقات العملية للرياضيات في الحياة اليومية.</p>
+                <a href="https://samalmukhtar.github.io/9-/" class="platform-link" target="_blank">الذهاب إلى منصة الرياضيات</a>
+            </div>
+            
+            <div class="platform-card">
+                <h2>المنصة التعليمية الشاملة</h2>
+                <p>منصة تعليمية شاملة تغطي مختلف المجالات الدراسية، توفر مصادر تعليمية متنوعة ومناهج متكاملة لجميع المراحل.</p>
+                <p>تشمل مواد دراسية متعددة مع أدوات تفاعلية لدعم العملية التعليمية وتحسين تجربة التعلم.</p>
+                <a href="https://samalmukhtar.github.io/.github.io/" class="platform-link" target="_blank">الذهاب إلى المنصة الشاملة</a>
+            </div>
+        </div>
+        
+        <div class="math-section">
+            <h2>دروس الرياضيات من خان أكاديمي</h2>
+            <p>إليك مجموعة من روابط الدروس في مختلف فروع الرياضيات من منصة خان أكاديمي العالمية:</p>
+            
+            <table class="math-links-table">
+                <thead>
+                    <tr>
+                        <th>المجال</th>
+                        <th>الوصف</th>
+                        <th>رابط الدرس</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <span class="topic-icon">1</span>
+                            الحساب الأساسي
+                        </td>
+                        <td>مراجعة شاملة للعمليات الحسابية الأساسية: الجمع، الطرح، الضرب، والقسمة</td>
+                        <td><a href="https://ar.khanacademy.org/math/arithmetic" class="khan-link" target="_blank">فتح الدرس</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="topic-icon">2</span>
+                            الجبر والمعادلات
+                        </td>
+                        <td>تعلم أساسيات الجبر، حل المعادلات والمتباينات، والدوال الجبرية</td>
+                        <td><a href="https://ar.khanacademy.org/math/algebra" class="khan-link" target="_blank">فتح الدرس</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="topic-icon">3</span>
+                            الهندسة
+                        </td>
+                        <td>دراسة الأشكال الهندسية، النظريات، القياسات، والتحويلات الهندسية</td>
+                        <td><a href="https://ar.khanacademy.org/math/geometry" class="khan-link" target="_blank">فتح الدرس</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="topic-icon">4</span>
+                            التفاضل والتكامل
+                        </td>
+                        <td>مقدمة في حساب التفاضل والتكامل، المشتقات، التكاملات، والنهايات</td>
+                        <td><a href="https://ar.khanacademy.org/math/calculus-1" class="khan-link" target="_blank">فتح الدرس</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="topic-icon">5</span>
+                            الإحصاء والاحتمالات
+                        </td>
+                        <td>تحليل البيانات، الإحصاء الوصفي، الاحتمالات، والتوزيعات الإحصائية</td>
+                        <td><a href="https://ar.khanacademy.org/math/statistics-probability" class="khan-link" target="_blank">فتح الدرس</a></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="topic-icon">6</span>
+                            رياضيات المتقدم
+                        </td>
+                        <td>مواضيع متقدمة في الرياضيات تشمل الجبر الخطي، المعادلات التفاضلية، والأعداد المركبة</td>
+                        <td><a href="https://ar.khanacademy.org/math/multivariable-calculus" class="khan-link" target="_blank">فتح الدرس</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <footer>
+            <p>© 2023 جميع الحقوق محفوظة | تم تصميم هذه الصفحة لعرض روابط تعليمية مفيدة في مجال الرياضيات</p>
+            <p>الروابط الخارجية تنقل إلى مواقع إلكترونية أخرى ليست تحت إدارة هذه الصفحة</p>
+        </footer>
+    </div>
+</body>
+</html>
